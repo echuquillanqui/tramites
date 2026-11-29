@@ -138,9 +138,9 @@ class AnalyticsController extends Controller
         $preset = $request->input('period', 'since_nov_13');
         $today = today();
         if ($preset === 'since_nov_13') {
-            // Keep the requested reporting window anchored to November 13 of this year.
-            $from = $today->copy()->month(11)->day(13)->startOfDay();
-            $to = $today->copy()->month(12)->day(2)->endOfDay();
+            // Default demo window: November 27 through December 3 of this year.
+            $from = $today->copy()->month(11)->day(27)->startOfDay();
+            $to = $today->copy()->month(12)->day(3)->endOfDay();
             if ($today->lt($from)) {
                 $to = $today->copy()->endOfDay();
             } elseif ($today->gt($to)) {

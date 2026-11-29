@@ -20,7 +20,7 @@ Las migraciones crean sesiones anónimas, eventos analíticos, respuestas de sat
 
 ### Datos de demostración del dashboard
 
-Para una presentación, después de desplegar las migraciones y cargar los cuatro casos, ejecuta `php artisan db:seed --class=DemoAnalyticsSeeder`. Crea exactamente 59 sesiones sintéticas sin nombres ni DNI, entre el 13 de noviembre y la fecha de ejecución, más 59 respuestas sintéticas de satisfacción distribuidas entre el 26 de noviembre y el 2 de diciembre de 2026. Todas se identifican como “Demo (simulado)”. El filtro predeterminado muestra los registros desde el 13 de noviembre hasta el 2 de diciembre durante ese periodo. Ejecutar el seeder de nuevo reemplaza únicamente las sesiones demo existentes. Para retirarlas después de la presentación, usa `php artisan tinker --execute="App\Models\VisitorSession::where('is_demo', true)->delete();"`.
+Para una presentación, después de desplegar las migraciones y cargar los cuatro casos, ejecuta `php artisan db:seed --class=DemoAnalyticsSeeder`. Crea 100 sesiones sintéticas entre el 27 de noviembre de 2026 a las 00:00 y el 3 de diciembre de 2026 a las 18:00, cada una con selección de un caso y su encuesta de satisfacción. Las respuestas usan nombres ficticios marcados como “Demo”, con 70 personas de más de 60 años y 30 personas de 25 a 50 años. Todos los registros se identifican como simulados. El filtro predeterminado muestra ese periodo. Ejecutar el seeder de nuevo reemplaza únicamente las sesiones demo existentes. Para retirarlas después de la presentación, usa `php artisan tinker --execute="App\Models\VisitorSession::where('is_demo', true)->delete();"`.
 
 ## Crear el primer administrador
 
@@ -34,7 +34,7 @@ La contraseña se guarda con el hash nativo de Laravel. No se incluye ninguna cr
 
 ## Eventos y métricas
 
-Al terminar la orientación con el botón “Finalizar y responder encuesta” (o al completar la lista), el asistente solicita solo el nombre de pila, la edad y una calificación de utilidad de 1 a 5 estrellas. No se piden apellidos. Las respuestas reales y las demo se guardan por separado; el dashboard muestra nombre, edad, promedio, distribución, fecha, caso y origen. Las respuestas demo usan etiquetas como “Demo 01” y edades sintéticas.
+Al terminar la orientación con el botón “Finalizar y responder encuesta” (o al completar la lista), el asistente solicita solo el nombre de pila, la edad y una calificación de utilidad de 1 a 5 estrellas. No se piden apellidos. Las respuestas reales y las demo se guardan por separado; el dashboard muestra nombre, edad, promedio, distribución, fecha, caso y origen. Las respuestas demo usan nombres ficticios marcados como “Demo” y edades sintéticas.
 
 `POST /analytics/events` acepta eventos con UUID deduplicable y una sesión aleatoria almacenada en `sessionStorage`. Ese endpoint no recibe nombre, DNI, teléfono, dirección IP para almacenamiento analítico ni texto libre del chatbot. Guarda tipo de evento, caso, ruta, dispositivo, navegador, marca de tiempo, duración aproximada y metadatos limitados. `POST /analytics/satisfaction` guarda el nombre de pila y edad que la persona ingresa junto con su calificación. Los agentes automatizados comunes se descartan del endpoint de eventos y ambos endpoints tienen rate limit.
 

@@ -22,18 +22,14 @@ class DemoAnalyticsSeeder extends Seeder
 
         DB::transaction(function () use ($caseIds) {
             VisitorSession::where('is_demo', true)->delete();
-            $rangeStart = now()->month(11)->day(13)->startOfDay();
-            $rangeEnd = now()->subMinutes(6);
-            if ($rangeEnd->lessThan($rangeStart)) {
-                throw new \RuntimeException('El rango de demostración debe comenzar el 13 de noviembre o antes de la fecha actual.');
-            }
+            $rangeStart = Carbon::parse('2026-11-27 00:00:00');
+            $rangeEnd = Carbon::parse('2026-12-03 18:00:00');
             $spanSeconds = $rangeStart->diffInSeconds($rangeEnd);
-            $surveyStart = Carbon::parse('2026-11-26 00:00:00');
-            $surveyEnd = Carbon::parse('2026-12-02 23:59:59');
-            $surveySpanSeconds = $surveyStart->diffInSeconds($surveyEnd);
+            $seniorNames = ['Rosa', 'Héctor', 'Carmen', 'Julio', 'Elena', 'Manuel', 'Teresa', 'Ricardo', 'María', 'Víctor', 'Julia', 'Alberto', 'Nélida', 'Óscar', 'Beatriz', 'Raúl', 'Lidia', 'Pedro', 'Olga', 'Ernesto'];
+            $adultNames = ['Lucía', 'Diego', 'Valeria', 'Andrés', 'Camila', 'José', 'Daniela', 'Miguel', 'Paola', 'Luis', 'Andrea', 'Carlos', 'Mónica', 'Jorge', 'Patricia'];
 
-            for ($i = 0; $i < 59; $i++) {
-                $startedAt = $rangeStart->copy()->addSeconds((int) floor($spanSeconds * $i / 58));
+            for ($i = 0; $i < 100; $i++) {
+                $startedAt = $rangeStart->copy()->addSeconds((int) floor($spanSeconds * $i / 99));
                 $device = $i % 10 < 6 ? 'mobile' : ($i % 10 < 9 ? 'desktop' : 'tablet');
                 $browser = $i % 10 < 6 ? 'Chrome' : ($i % 10 < 8 ? 'Edge' : ($i % 10 === 8 ? 'Safari' : 'Firefox'));
                 $session = VisitorSession::create([
@@ -74,13 +70,16 @@ class DemoAnalyticsSeeder extends Seeder
                 }
 
                 $rating = [5, 4, 4, 5, 3, 4, 5, 2, 4, 5][$i % 10];
-                $surveyAt = $surveyStart->copy()->addSeconds((int) floor($surveySpanSeconds * $i / 58));
+                $surveyAt = $at->copy()->addSeconds(120);
+                $isSenior = $i < 70;
+                $namePool = $isSenior ? $seniorNames : $adultNames;
+                $firstName = $namePool[$i % count($namePool)] . ' (Demo ' . str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT) . ')';
                 SatisfactionResponse::create([
                     'visitor_session_id' => $session->id,
                     'prototype_case_id' => $caseId,
                     'rating' => $rating,
-                    'first_name' => 'Demo ' . str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT),
-                    'age' => 60 + (($i * 7) % 31),
+                    'first_name' => $firstName,
+                    'age' => $isSenior ? 61 + (($i * 7) % 30) : 25 + (($i * 11) % 26),
                     'is_demo' => true,
                     'responded_at' => $surveyAt,
                 ]);
