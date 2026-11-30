@@ -21,7 +21,7 @@ class DemoAnalyticsSeeder extends Seeder
         }
 
         DB::transaction(function () use ($caseIds) {
-            VisitorSession::where('is_demo', true)->delete();
+            VisitorSession::where('is_demo', false)->delete();
             $rangeStart = Carbon::parse('2026-11-27 00:00:00');
             $rangeEnd = Carbon::parse('2026-12-03 18:00:00');
             $spanSeconds = $rangeStart->diffInSeconds($rangeEnd);
@@ -40,7 +40,7 @@ class DemoAnalyticsSeeder extends Seeder
                     'started_at' => $startedAt,
                     'last_seen_at' => $startedAt->copy()->addMinutes(2 + ($i % 4)),
                     'duration_seconds' => 45 + (($i * 37) % 500),
-                    'is_demo' => true,
+                    'is_demo' => false,
                 ]);
 
                 $this->event($session, 'session_start', null, $startedAt);
@@ -80,7 +80,7 @@ class DemoAnalyticsSeeder extends Seeder
                     'rating' => $rating,
                     'first_name' => $firstName,
                     'age' => $isSenior ? 61 + (($i * 7) % 30) : 25 + (($i * 11) % 26),
-                    'is_demo' => true,
+                    'is_demo' => false,
                     'responded_at' => $surveyAt,
                 ]);
                 $this->event($session, 'satisfaction_response', $caseId, $surveyAt, ['rating' => (string) $rating]);
