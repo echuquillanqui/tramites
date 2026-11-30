@@ -74,7 +74,10 @@ class AnalyticsController extends Controller
     {
         $data = $request->validate([
             'session_key' => ['required', 'uuid'],
-            'case' => ['required', 'string', 'exists:prototype_cases,slug'],
+            // Keep database lookups inside the guarded transaction below. The
+            // exists rule here can throw a database exception before our JSON
+            // error handling runs, which produces only a generic 500 response.
+            'case' => ['required', 'string', 'in:posesion,cofopri,sunarp,herencia'],
             'rating' => ['required', 'integer', 'min:1', 'max:5'],
             'first_name' => ['required', 'string', 'max:60', 'regex:/^[\pL\pM\s\x27-]+$/u'],
             'age' => ['required', 'integer', 'min:13', 'max:120'],
