@@ -749,10 +749,12 @@
                     }).format(new Date());
             const demoNotice = $("#demoNotice");
             const hasDemo = data.demo_sessions || data.satisfaction.demo_count;
-            demoNotice.hidden = !hasDemo;
-            demoNotice.innerHTML = hasDemo
-                ? `<strong>Datos de demostración:</strong> el periodo y los filtros incluyen ${fmt(data.demo_sessions)} sesiones simuladas y ${fmt(data.satisfaction.demo_count)} respuestas simuladas de satisfacción. Se muestran como “Demo” y no corresponden a visitantes reales.`
-                : "";
+            if (demoNotice) {
+                demoNotice.hidden = !hasDemo;
+                demoNotice.innerHTML = hasDemo
+                    ? `<strong>Datos de demostración:</strong> el periodo y los filtros incluyen ${fmt(data.demo_sessions)} sesiones simuladas y ${fmt(data.satisfaction.demo_count)} respuestas simuladas de satisfacción. Se muestran como “Demo” y no corresponden a visitantes reales.`
+                    : "";
+            }
             setCards(data.cards);
             drawTrend(data);
             drawCases(data);
