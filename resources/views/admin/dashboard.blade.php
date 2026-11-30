@@ -782,7 +782,7 @@
                     <div class="survey-head">
                         <div>
                             <h2>Encuesta de satisfacción</h2>
-                            <p class="sub">Respuestas por estrella y cantidad · escala de 1 a 5</p>
+                            <p class="sub">Calificación por estrella, separada por apoyo familiar · escala de 1 a 5</p>
                             <button class="button ghost" id="exportSatisfactionChart" type="button" disabled>Descargar gráfica PNG</button>
                         </div>
                         <div class="survey-score"><strong id="surveyAverage">—</strong>
@@ -796,7 +796,7 @@
                     <div class="survey-head" style="margin-top:22px">
                         <div>
                             <h2>Registro familiar y apoyo a adultos mayores</h2>
-                            <p class="sub">Clasificación según edad: menor de 60 y adulto mayor de 60 años o más.</p>
+                            <p class="sub">Registros de familiares menores de 60 que ayudaron y adultos mayores de 60 o más que recibieron ayuda.</p>
                         </div>
                         <button class="button ghost" id="exportFamilySupportChart" type="button" disabled>Descargar gráfica PNG</button>
                     </div>
@@ -812,13 +812,14 @@
                                     <th>Fecha de respuesta</th>
                                     <th>Nombre</th>
                                     <th>Edad</th>
+                                    <th>Apoyo familiar</th>
                                     <th>Caso</th>
                                     <th>Calificación</th>
                                 </tr>
                             </thead>
                             <tbody id="surveyRows">
                                 <tr>
-                                    <td colspan="5" class="muted">Todavía no hay respuestas.</td>
+                                    <td colspan="6" class="muted">Todavía no hay respuestas.</td>
                                 </tr>
                             </tbody>
                         </table>

@@ -584,6 +584,7 @@
             `${fmt(data.count)} ${data.count === 1 ? "respuesta" : "respuestas"}`;
         $("#surveySource").textContent =
             ``;
+        const ratingGroups = data.rating_groups || [];
         chart(
             "satisfactionChart",
             "satisfactionBox",
@@ -596,17 +597,32 @@
                     ),
                     datasets: [
                         {
-                            label: "Respuestas",
-                            data: data.ratings.map((item) => item.count),
-                            backgroundColor: [
-                                "#d88170",
-                                "#dba66b",
-                                "#d5c75e",
-                                "#9bc65d",
-                                "#26875d",
-                            ],
-                            borderRadius: 6,
-                            maxBarThickness: 58,
+                            label: "Familiar que ayudó (<60)",
+                            data: ratingGroups.map((item) => item.family_helpers),
+                            backgroundColor: "#9bc65d",
+                            stack: "family_help",
+                            borderRadius: 3,
+                        },
+                        {
+                            label: "Adulto mayor ayudado (60+)",
+                            data: ratingGroups.map((item) => item.older_adults_helped),
+                            backgroundColor: "#26875d",
+                            stack: "family_help",
+                            borderRadius: 3,
+                        },
+                        {
+                            label: "No ayudó / no recibió ayuda",
+                            data: ratingGroups.map((item) => item.no_family_help),
+                            backgroundColor: "#dba66b",
+                            stack: "family_help",
+                            borderRadius: 3,
+                        },
+                        {
+                            label: "Sin respuesta de apoyo familiar",
+                            data: ratingGroups.map((item) => item.no_family_answer),
+                            backgroundColor: "#b7c2bd",
+                            stack: "family_help",
+                            borderRadius: 3,
                         },
                     ],
                 },
@@ -615,20 +631,26 @@
                     maintainAspectRatio: false,
                     layout: { padding: { top: 18 } },
                     plugins: {
-                        legend: { display: false },
+                        legend: {
+                            display: true,
+                            position: "bottom",
+                            labels: { boxWidth: 10, font: { size: 9 } },
+                        },
                         tooltip: {
                             callbacks: {
                                 label: (context) =>
-                                    `${fmt(context.raw)} ${context.raw === 1 ? "respuesta" : "respuestas"}`,
+                                    `${context.dataset.label}: ${fmt(context.raw)} ${context.raw === 1 ? "respuesta" : "respuestas"}`,
                             },
                         },
                     },
                     scales: {
                         x: {
+                            stacked: true,
                             grid: { display: false },
                             ticks: { font: { size: 10 } },
                         },
                         y: {
+                            stacked: true,
                             beginAtZero: true,
                             ticks: {
                                 precision: 0,
@@ -643,23 +665,22 @@
                     {
                         id: "satisfactionCountLabels",
                         afterDatasetsDraw(instance) {
-                            const ctx = instance.ctx,
-                                meta = instance.getDatasetMeta(0);
+                            const ctx = instance.ctx;
                             ctx.save();
                             ctx.font = "bold 11px DM Sans";
                             ctx.textAlign = "center";
-                            meta.data.forEach((bar, index) => {
-                                const inside = Math.abs(bar.base - bar.y) > 30;
-                                ctx.fillStyle = inside ? "#fff" : "#20352f";
-                                ctx.textBaseline = inside
-                                    ? "top"
-                                    : "alphabetic";
+                            data.ratings.forEach((rating, index) => {
+                                const bars = instance.data.datasets
+                                    .map((_, datasetIndex) => instance.getDatasetMeta(datasetIndex).data[index])
+                                    .filter(Boolean);
+                                if (!bars.length) return;
+                                const top = Math.min(...bars.map((bar) => bar.y));
+                                ctx.fillStyle = "#20352f";
+                                ctx.textBaseline = "alphabetic";
                                 ctx.fillText(
-                                    String(data.ratings[index].count),
-                                    bar.x,
-                                    inside
-                                        ? bar.y + 7
-                                        : Math.max(14, bar.y - 6),
+                                    String(rating.count),
+                                    bars[0].x,
+                                    Math.max(14, top - 6),
                                 );
                             });
                             ctx.restore();
@@ -687,8 +708,8 @@
                 type: "bar",
                 data: {
                     labels: [
-                        "Registro familiar (menor de 60)",
-                        "Adulto mayor ayudado por familiar (60+)",
+                        "Familiar que ayudó (<60)",
+                        "Adulto mayor ayudado (60+)",
                     ],
                     datasets: [
                         {
@@ -753,14 +774,27 @@
 
         const page = data.recent || {};
         const pageRows = Array.isArray(page.data) ? page.data : [];
+        const familyHelpLabel = (item) => {
+            if (item.family_help === null || item.family_help === undefined) {
+                return "Sin dato";
+            }
+            if (Number(item.age) >= 60) {
+                return item.family_help
+                    ? "Recibió ayuda familiar"
+                    : "No recibió ayuda familiar";
+            }
+            return item.family_help
+                ? "Ayudó a un familiar"
+                : "No ayudó a un familiar";
+        };
         $("#surveyRows").innerHTML = pageRows.length
             ? pageRows
                   .map(
                       (item) =>
-                          `<tr><td>${esc(item.date)}</td><td>${esc(item.first_name || "—")}</td><td>${item.age ? fmt(item.age) : "—"}</td><td>${esc(item.case || "—")}</td><td><span class="survey-stars-text">${"★".repeat(item.rating)}${"☆".repeat(5 - item.rating)}</span> <strong>${item.rating}/5</strong></td></tr>`,
+                          `<tr><td>${esc(item.date)}</td><td>${esc(item.first_name || "—")}</td><td>${item.age ? fmt(item.age) : "—"}</td><td>${esc(familyHelpLabel(item))}</td><td>${esc(item.case || "—")}</td><td><span class="survey-stars-text">${"★".repeat(item.rating)}${"☆".repeat(5 - item.rating)}</span> <strong>${item.rating}/5</strong></td></tr>`,
                   )
                   .join("")
-            : '<tr><td colspan="5" class="muted">Todavía no hay respuestas para estos filtros.</td></tr>';
+            : '<tr><td colspan="6" class="muted">Todavía no hay respuestas para estos filtros.</td></tr>';
         const currentPage = Number(page.current_page || 1),
             lastPage = Number(page.last_page || 1),
             total = Number(page.total || 0);

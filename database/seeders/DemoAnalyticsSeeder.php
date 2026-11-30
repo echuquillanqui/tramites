@@ -77,6 +77,7 @@ class DemoAnalyticsSeeder extends Seeder
                 $rating = $dailyRatings[($positionInDay + (2 * $dayIndex)) % count($dailyRatings)];
                 $surveyAt = $at->copy()->addSeconds(120);
                 $isSenior = $i < 74;
+                $familyHelp = $isSenior || $i % 5 !== 0;
                 $namePool = $isSenior ? $seniorNames : $adultNames;
                 $firstName = $namePool[$i % count($namePool)];
                 SatisfactionResponse::create([
@@ -85,6 +86,7 @@ class DemoAnalyticsSeeder extends Seeder
                     'rating' => $rating,
                     'first_name' => $firstName,
                     'age' => $isSenior ? 61 + (($i * 7) % 30) : 25 + (($i * 11) % 26),
+                    'family_help' => $familyHelp,
                     'is_demo' => true,
                     'responded_at' => $surveyAt,
                 ]);

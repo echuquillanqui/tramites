@@ -78,10 +78,14 @@ class AnalyticsController extends Controller
             'rating' => ['required', 'integer', 'min:1', 'max:5'],
             'first_name' => ['required', 'string', 'max:60', 'regex:/^[\pL\pM\s\x27-]+$/u'],
             'age' => ['required', 'integer', 'min:13', 'max:120'],
+            'family_help' => ['nullable', 'boolean'],
         ]);
+        $familyHelp = $data['age'] >= 60
+            ? true
+            : (isset($data['family_help']) ? (bool) $data['family_help'] : null);
 
         try {
-            [$session, $case, $response] = DB::transaction(function () use ($data) {
+            [$session, $case, $response] = DB::transaction(function () use ($data, $familyHelp) {
                 $session = VisitorSession::firstOrCreate(['session_key' => $data['session_key']], [
                     'device' => 'other', 'browser' => 'other', 'landing_page' => '/',
                     'started_at' => now(), 'last_seen_at' => now(),
@@ -89,7 +93,7 @@ class AnalyticsController extends Controller
                 $case = PrototypeCase::where('slug', $data['case'])->where('is_active', true)->firstOrFail();
                 $response = SatisfactionResponse::updateOrCreate(
                     ['visitor_session_id' => $session->id, 'prototype_case_id' => $case->id],
-                    ['rating' => $data['rating'], 'first_name' => trim($data['first_name']), 'age' => $data['age'], 'is_demo' => $session->is_demo, 'responded_at' => now()],
+                    ['rating' => $data['rating'], 'first_name' => trim($data['first_name']), 'age' => $data['age'], 'family_help' => $familyHelp, 'is_demo' => $session->is_demo, 'responded_at' => now()],
                 );
 
                 return [$session, $case, $response];
@@ -211,14 +215,34 @@ class AnalyticsController extends Controller
             ->when($caseFilter, fn ($q) => $q->whereHas('prototypeCase', fn ($case) => $case->where('slug', $caseFilter)))
             ->when($request->filled('device'), fn ($q) => $q->whereHas('visitorSession', fn ($session) => $session->where('device', $request->input('device'))));
         $ratingCounts = (clone $satisfactionQuery)->select('rating', DB::raw('COUNT(*) as total'))->groupBy('rating')->pluck('total', 'rating');
+        $ratingFamilyCounts = (clone $satisfactionQuery)
+            ->select('rating')
+            ->selectRaw('SUM(CASE WHEN age < 60 AND family_help = 1 THEN 1 ELSE 0 END) as family_helpers')
+            ->selectRaw('SUM(CASE WHEN age >= 60 AND family_help = 1 THEN 1 ELSE 0 END) as older_adults_helped')
+            ->selectRaw('SUM(CASE WHEN family_help = 0 THEN 1 ELSE 0 END) as no_family_help')
+            ->selectRaw('SUM(CASE WHEN family_help IS NULL THEN 1 ELSE 0 END) as no_family_answer')
+            ->groupBy('rating')
+            ->get()
+            ->keyBy('rating');
         $satisfaction = [
             'count' => (clone $satisfactionQuery)->count(),
             'average' => round((clone $satisfactionQuery)->avg('rating') ?? 0, 1),
             'demo_count' => (clone $satisfactionQuery)->where('is_demo', true)->count(),
             'ratings' => collect(range(1, 5))->map(fn ($rating) => ['rating' => $rating, 'count' => (int) ($ratingCounts[$rating] ?? 0)])->values(),
+            'rating_groups' => collect(range(1, 5))->map(function ($rating) use ($ratingFamilyCounts) {
+                $counts = $ratingFamilyCounts->get($rating);
+
+                return [
+                    'rating' => $rating,
+                    'family_helpers' => (int) ($counts->family_helpers ?? 0),
+                    'older_adults_helped' => (int) ($counts->older_adults_helped ?? 0),
+                    'no_family_help' => (int) ($counts->no_family_help ?? 0),
+                    'no_family_answer' => (int) ($counts->no_family_answer ?? 0),
+                ];
+            })->values(),
             'family_support' => [
-                'family_registration_under_60' => (clone $satisfactionQuery)->where('age', '<', 60)->count(),
-                'older_adult_helped_60_plus' => (clone $satisfactionQuery)->where('age', '>=', 60)->count(),
+                'family_registration_under_60' => (clone $satisfactionQuery)->where('age', '<', 60)->where('family_help', true)->count(),
+                'older_adult_helped_60_plus' => (clone $satisfactionQuery)->where('age', '>=', 60)->where('family_help', true)->count(),
             ],
             'recent' => (clone $satisfactionQuery)->latest('responded_at')->paginate(10, ['*'], 'satisfaction_page')->through(fn ($answer) => [
                 'date' => $answer->responded_at->format('Y-m-d H:i:s'),
@@ -226,6 +250,7 @@ class AnalyticsController extends Controller
                 'rating' => $answer->rating,
                 'first_name' => $answer->first_name,
                 'age' => $answer->age,
+                'family_help' => $answer->family_help,
                 'simulated' => $answer->is_demo,
             ]),
         ];
