@@ -91,12 +91,20 @@ class AnalyticsController extends Controller
             [$session, $case, $response] = DB::transaction(function () use ($data, $familyHelp) {
                 $session = VisitorSession::firstOrCreate(['session_key' => $data['session_key']], [
                     'device' => 'other', 'browser' => 'other', 'landing_page' => '/',
-                    'started_at' => now(), 'last_seen_at' => now(),
+                    'started_at' => now(), 'last_seen_at' => now(), 'is_demo' => false,
                 ]);
                 $case = PrototypeCase::where('slug', $data['case'])->where('is_active', true)->firstOrFail();
                 $response = SatisfactionResponse::updateOrCreate(
                     ['visitor_session_id' => $session->id, 'prototype_case_id' => $case->id],
-                    ['rating' => $data['rating'], 'first_name' => trim($data['first_name']), 'age' => $data['age'], 'family_help' => $familyHelp, 'is_demo' => $session->is_demo, 'responded_at' => now()],
+                    [
+                        'rating' => $data['rating'],
+                        'first_name' => trim($data['first_name']),
+                        'age' => $data['age'],
+                        'family_help' => $familyHelp,
+                        // Older production sessions can have NULL here; satisfaction_responses.is_demo is NOT NULL.
+                        'is_demo' => (bool) $session->is_demo,
+                        'responded_at' => now(),
+                    ],
                 );
 
                 return [$session, $case, $response];
