@@ -18,7 +18,7 @@
         .case-card p,.office span{font-size:14px}.notice{font-size:13px}.brochure-copy{font-size:13px}.brochure-note{font-size:12px}.brochure-section summary{font-size:13px}.brochure-section ul,.brochure-section ol,.brochure-checklist label{font-size:12px}.brochure-ask,.brochure-arrow{font-size:12px}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #a4cb51;outline-offset:3px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
     </style>
     <style>
-        .satisfaction-survey{margin:10px 0 12px;padding:14px;background:#f2f7ed;border:1px solid #d8e6d1;border-radius:12px;color:#24483b}.satisfaction-survey strong{display:block;font:800 13px Manrope,sans-serif;color:#104b3b}.satisfaction-survey p{font-size:12px;line-height:1.5;margin:7px 0 10px}.satisfaction-profile{display:grid;grid-template-columns:1fr 100px;gap:8px;margin:10px 0}.satisfaction-profile label{display:grid;gap:5px;font-size:10px;font-weight:700;color:#40534c}.satisfaction-profile input{width:100%;height:36px;padding:0 9px;border:1px solid #d6e2d3;border-radius:8px;background:white;font:12px 'DM Sans',sans-serif}.satisfaction-profile .satisfaction-privacy{grid-column:1/-1;font-size:10px;color:#718078;margin:0}.satisfaction-family-help{margin:8px 0 12px}.satisfaction-family-help label{display:grid;gap:5px;font-size:11px;font-weight:700;color:#40534c}.satisfaction-family-help select{width:100%;max-width:320px;height:36px;padding:0 9px;border:1px solid #d6e2d3;border-radius:8px;background:white;font:12px 'DM Sans',sans-serif}.satisfaction-stars{display:flex;gap:5px;margin:6px 0 11px}.satisfaction-star{position:relative;display:inline-flex;align-items:center;justify-content:center;width:37px;height:37px;border:1px solid #d6e2d3;border-radius:9px;background:white;color:#aab5ac;font-size:24px;cursor:pointer}.satisfaction-star input{position:absolute;opacity:0;width:1px;height:1px}.satisfaction-star.selected{color:#e9a92c;background:#fffaf0;border-color:#e8c777}.satisfaction-star:focus-within{outline:3px solid #a4cb51;outline-offset:2px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.satisfaction-submit{border:0;border-radius:8px;padding:9px 12px;background:#104b3b;color:white;font-size:11px;font-weight:800}.satisfaction-submit:disabled{opacity:.45;cursor:default}.satisfaction-status{font-size:11px;color:#a34433;margin-top:7px}.satisfaction-thanks{color:#26845d;font-weight:700;margin:0!important}
+        .satisfaction-survey{margin:10px 0 12px;padding:14px;background:#f2f7ed;border:1px solid #d8e6d1;border-radius:12px;color:#24483b}.satisfaction-survey strong{display:block;font:800 13px Manrope,sans-serif;color:#104b3b}.satisfaction-survey p{font-size:12px;line-height:1.5;margin:7px 0 10px}.satisfaction-profile{display:grid;grid-template-columns:1fr 100px;gap:8px;margin:10px 0}.satisfaction-profile label{display:grid;gap:5px;font-size:10px;font-weight:700;color:#40534c}.satisfaction-profile input{width:100%;height:36px;padding:0 9px;border:1px solid #d6e2d3;border-radius:8px;background:white;font:12px 'DM Sans',sans-serif}.satisfaction-profile .satisfaction-privacy{grid-column:1/-1;font-size:10px;color:#718078;margin:0}.satisfaction-family-hint{font-size:10px!important;color:#718078;margin:5px 0 10px!important}.satisfaction-family-help{margin:8px 0 12px}.satisfaction-family-help label{display:grid;gap:5px;font-size:11px;font-weight:700;color:#40534c}.satisfaction-family-help select{width:100%;max-width:320px;height:36px;padding:0 9px;border:1px solid #d6e2d3;border-radius:8px;background:white;font:12px 'DM Sans',sans-serif}.satisfaction-stars{display:flex;gap:5px;margin:6px 0 11px}.satisfaction-star{position:relative;display:inline-flex;align-items:center;justify-content:center;width:37px;height:37px;border:1px solid #d6e2d3;border-radius:9px;background:white;color:#aab5ac;font-size:24px;cursor:pointer}.satisfaction-star input{position:absolute;opacity:0;width:1px;height:1px}.satisfaction-star.selected{color:#e9a92c;background:#fffaf0;border-color:#e8c777}.satisfaction-star:focus-within{outline:3px solid #a4cb51;outline-offset:2px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.satisfaction-submit{border:0;border-radius:8px;padding:9px 12px;background:#104b3b;color:white;font-size:11px;font-weight:800}.satisfaction-submit:disabled{opacity:.45;cursor:default}.satisfaction-status{font-size:11px;color:#a34433;margin-top:7px}.satisfaction-thanks{color:#26845d;font-weight:700;margin:0!important}
     </style>
 </head>
 <body>
@@ -122,6 +122,10 @@
             privacy.textContent = 'Se guardará tu nombre de pila, edad, respuesta sobre apoyo familiar y calificación. No escribas apellidos.';
             profile.append(nameLabel, ageLabel, privacy);
 
+            const familyHelpHint = document.createElement('p');
+            familyHelpHint.className = 'satisfaction-family-hint';
+            familyHelpHint.textContent = 'Ingresa tu edad para mostrar la pregunta sobre apoyo familiar.';
+
             const familyHelpContainer = document.createElement('div');
             familyHelpContainer.className = 'satisfaction-family-help';
             familyHelpContainer.hidden = true;
@@ -137,11 +141,13 @@
             function updateFamilyHelpQuestion() {
                 const age = Number(ageInput.value);
                 if (!age) {
+                    familyHelpHint.hidden = false;
                     familyHelpContainer.hidden = true;
                     familyMode = null;
                     return;
                 }
 
+                familyHelpHint.hidden = true;
                 const nextMode = age >= 60 ? 'older' : 'younger';
                 familyHelpQuestion.textContent = nextMode === 'older'
                     ? '¿Fuiste ayudado por un familiar? '
@@ -219,7 +225,7 @@
             status.className = 'satisfaction-status';
             status.setAttribute('role', 'status');
 
-            form.append(title, profile, familyHelpContainer, question, choices, submit, status);
+            form.append(title, profile, familyHelpHint, familyHelpContainer, question, choices, submit, status);
             log.appendChild(form);
             requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
 
