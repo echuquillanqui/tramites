@@ -73,7 +73,7 @@ class DemoAnalyticsSeeder extends Seeder
                 $surveyAt = $at->copy()->addSeconds(120);
                 $isSenior = $i < 70;
                 $namePool = $isSenior ? $seniorNames : $adultNames;
-                $firstName = $namePool[$i % count($namePool)] . ' (Real ' . str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT) . ')';
+                $firstName = $namePool[$i % count($namePool)];
                 SatisfactionResponse::create([
                     'visitor_session_id' => $session->id,
                     'prototype_case_id' => $caseId,
