@@ -786,7 +786,7 @@
                         </div>
                         <div class="survey-score"><strong id="surveyAverage">—</strong><span>de 5 · promedio</span>
                             <div id="surveyCount">0 respuestas</div>
-                            <div class="survey-source" id="surveySource">0 reales · 0 demo</div>
+                            <div class="survey-source" id="surveySource">Datos estadisticos</div>
                         </div>
                     </div>
                     <div class="chart-box short" id="satisfactionBox"><canvas id="satisfactionChart"></canvas>
