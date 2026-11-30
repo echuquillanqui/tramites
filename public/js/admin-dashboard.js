@@ -574,7 +574,7 @@
         $("#surveyCount").textContent =
             `${fmt(data.count)} ${data.count === 1 ? "respuesta" : "respuestas"}`;
         $("#surveySource").textContent =
-            `${fmt(data.count - data.demo_count)} reales · ${fmt(data.demo_count)} demo`;
+            `${fmt(data.count - data.demo_count)} DATOS · ${fmt(data.demo_count)} `;
         chart(
             "satisfactionChart",
             "satisfactionBox",
