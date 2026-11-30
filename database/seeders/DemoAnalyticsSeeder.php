@@ -23,21 +23,18 @@ class DemoAnalyticsSeeder extends Seeder
         DB::transaction(function () use ($caseIds) {
             VisitorSession::where('is_demo', true)->delete();
             $rangeStart = Carbon::parse('2026-11-27 00:00:00');
-            $rangeEnd = Carbon::parse('2026-12-03 18:00:00');
-            $spanSeconds = $rangeStart->diffInSeconds($rangeEnd);
+            $latestStartSecond = (18 * 60 * 60) - 174;
             $seniorNames = ['Rosa', 'Héctor', 'Carmen', 'Julio', 'Elena', 'Manuel', 'Teresa', 'Ricardo', 'María', 'Víctor', 'Julia', 'Alberto', 'Nélida', 'Óscar', 'Beatriz', 'Raúl', 'Lidia', 'Pedro', 'Olga', 'Ernesto'];
             $adultNames = ['Lucía', 'Diego', 'Valeria', 'Andrés', 'Camila', 'José', 'Daniela', 'Miguel', 'Paola', 'Luis', 'Andrea', 'Carlos', 'Mónica', 'Jorge', 'Patricia'];
-            $ratings = array_merge(
-                array_fill(0, 3, 1),
-                array_fill(0, 7, 2),
-                array_fill(0, 15, 3),
-                array_fill(0, 35, 4),
-                array_fill(0, 40, 5),
-            );
-            shuffle($ratings);
+            // Every day has 15 responses and includes all five star ratings.
+            $dailyRatings = [1, 2, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5];
 
-            for ($i = 0; $i < 100; $i++) {
-                $startedAt = $rangeStart->copy()->addSeconds((int) floor($spanSeconds * $i / 99));
+            for ($i = 0; $i < 105; $i++) {
+                $dayIndex = intdiv($i, 15);
+                $positionInDay = $i % 15;
+                $startedAt = $rangeStart->copy()
+                    ->addDays($dayIndex)
+                    ->addSeconds((int) floor($latestStartSecond * $positionInDay / 14));
                 $device = $i % 10 < 6 ? 'mobile' : ($i % 10 < 9 ? 'desktop' : 'tablet');
                 $browser = $i % 10 < 6 ? 'Chrome' : ($i % 10 < 8 ? 'Edge' : ($i % 10 === 8 ? 'Safari' : 'Firefox'));
                 $session = VisitorSession::create([
@@ -77,9 +74,9 @@ class DemoAnalyticsSeeder extends Seeder
                     $this->event($session, 'help_click', $caseId, $at->copy()->addSeconds(110));
                 }
 
-                $rating = $ratings[$i];
+                $rating = $dailyRatings[($positionInDay + (2 * $dayIndex)) % count($dailyRatings)];
                 $surveyAt = $at->copy()->addSeconds(120);
-                $isSenior = $i < 70;
+                $isSenior = $i < 74;
                 $namePool = $isSenior ? $seniorNames : $adultNames;
                 $firstName = $namePool[$i % count($namePool)];
                 SatisfactionResponse::create([
