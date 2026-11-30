@@ -784,8 +784,8 @@
                             <h2>Encuesta de satisfacción</h2>
                             <p class="sub">Respuestas por estrella y cantidad · escala de 1 a 5</p>
                         </div>
-                        <div class="survey-score"><strong id="surveyAverage">—</strong><span>de 5 · promedio</span>
-                            <div id="surveyCount">0 respuestas</div>
+                        <div class="survey-score"><strong id="surveyAverage">—</strong>
+                            <div id="surveyCount">respuestas</div>
                             <div class="survey-source" id="surveySource">Datos estadisticos</div>
                         </div>
                     </div>
