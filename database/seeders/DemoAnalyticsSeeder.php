@@ -27,6 +27,14 @@ class DemoAnalyticsSeeder extends Seeder
             $spanSeconds = $rangeStart->diffInSeconds($rangeEnd);
             $seniorNames = ['Rosa', 'Héctor', 'Carmen', 'Julio', 'Elena', 'Manuel', 'Teresa', 'Ricardo', 'María', 'Víctor', 'Julia', 'Alberto', 'Nélida', 'Óscar', 'Beatriz', 'Raúl', 'Lidia', 'Pedro', 'Olga', 'Ernesto'];
             $adultNames = ['Lucía', 'Diego', 'Valeria', 'Andrés', 'Camila', 'José', 'Daniela', 'Miguel', 'Paola', 'Luis', 'Andrea', 'Carlos', 'Mónica', 'Jorge', 'Patricia'];
+            $ratings = array_merge(
+                array_fill(0, 3, 1),
+                array_fill(0, 7, 2),
+                array_fill(0, 15, 3),
+                array_fill(0, 35, 4),
+                array_fill(0, 40, 5),
+            );
+            shuffle($ratings);
 
             for ($i = 0; $i < 100; $i++) {
                 $startedAt = $rangeStart->copy()->addSeconds((int) floor($spanSeconds * $i / 99));
@@ -69,7 +77,7 @@ class DemoAnalyticsSeeder extends Seeder
                     $this->event($session, 'help_click', $caseId, $at->copy()->addSeconds(110));
                 }
 
-                $rating = [5, 4, 4, 5, 3, 4, 5, 2, 4, 5][$i % 10];
+                $rating = $ratings[$i];
                 $surveyAt = $at->copy()->addSeconds(120);
                 $isSenior = $i < 70;
                 $namePool = $isSenior ? $seniorNames : $adultNames;
