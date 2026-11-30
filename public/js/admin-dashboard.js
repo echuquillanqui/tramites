@@ -4,6 +4,7 @@
     const $$ = (selector) => [...document.querySelectorAll(selector)];
     let caseDetail = 'posesion';
     let eventsPage = 1;
+    let satisfactionPage = 1;
     let currentPayload = null;
     let loading = false;
     const colors = ['#26875d', '#9bc65d', '#3f91a0', '#d28b4d', '#9d6ba6', '#d36e82', '#7693bc'];
@@ -15,7 +16,7 @@
     };
 
     function params() {
-        const query = new URLSearchParams({period: $('#period').value, case: $('#caseFilter').value, device: $('#device').value, detail_case: caseDetail, page: String(eventsPage)});
+        const query = new URLSearchParams({period: $('#period').value, case: $('#caseFilter').value, device: $('#device').value, detail_case: caseDetail, page: String(eventsPage), satisfaction_page: String(satisfactionPage)});
         if ($('#period').value === 'custom') { query.set('from', $('#from').value); query.set('to', $('#to').value); }
         return query;
     }
@@ -97,9 +98,12 @@
         $('#surveyCount').textContent=`${fmt(data.count)} ${data.count===1?'respuesta':'respuestas'}`;
         $('#surveySource').textContent=`${fmt(data.count-data.demo_count)} reales · ${fmt(data.demo_count)} demo`;
         chart('satisfactionChart','satisfactionBox',{type:'bar',data:{labels:data.ratings.map(item=>`${item.rating} ${item.rating===1?'estrella':'estrellas'}`),datasets:[{label:'Respuestas',data:data.ratings.map(item=>item.count),backgroundColor:['#d88170','#dba66b','#d5c75e','#9bc65d','#26875d'],borderRadius:6,maxBarThickness:58}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:context=>`${fmt(context.raw)} ${context.raw===1?'respuesta':'respuestas'}`}}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{beginAtZero:true,ticks:{precision:0,stepSize:1,font:{size:9}},grid:{color:'#edf0ed'}}}},plugins:[{id:'satisfactionCountLabels',afterDatasetsDraw(instance){const ctx=instance.ctx,meta=instance.getDatasetMeta(0);ctx.save();ctx.font='bold 11px DM Sans';ctx.fillStyle='#20352f';ctx.textAlign='center';meta.data.forEach((bar,index)=>ctx.fillText(String(data.ratings[index].count),bar.x,bar.y-6));ctx.restore()}}]},data.count===0);
-        $('#surveyRows').innerHTML=data.recent.length?data.recent.map(item=>`<tr><td>${esc(item.date)}</td><td><span class="badge" style="${item.simulated?'background:#fff1d6;color:#795b20':''}">${item.simulated?'Demo (simulada)':'Real'}</span></td><td>${esc(item.first_name||'—')}</td><td>${item.age?fmt(item.age):'—'}</td><td>${esc(item.case||'—')}</td><td><span class="survey-stars-text">${'★'.repeat(item.rating)}${'☆'.repeat(5-item.rating)}</span> <strong>${item.rating}/5</strong></td></tr>`).join(''):'<tr><td colspan="6" class="muted">Todavía no hay respuestas para estos filtros.</td></tr>';
+        const page=data.recent;
+        $('#surveyRows').innerHTML=page.data.length?page.data.map(item=>`<tr><td>${esc(item.date)}</td><td><span class="badge" style="${item.simulated?'background:#fff1d6;color:#795b20':''}">${item.simulated?'Demo (simulada)':'Real'}</span></td><td>${esc(item.first_name||'—')}</td><td>${item.age?fmt(item.age):'—'}</td><td>${esc(item.case||'—')}</td><td><span class="survey-stars-text">${'★'.repeat(item.rating)}${'☆'.repeat(5-item.rating)}</span> <strong>${item.rating}/5</strong></td></tr>`).join(''):'<tr><td colspan="6" class="muted">Todavía no hay respuestas para estos filtros.</td></tr>';
+        $('#surveyPageInfo').textContent=page.total?`Página ${page.current_page} de ${page.last_page} · ${page.total} respuestas`:'Sin registros';
+        $('#surveyPrevPage').disabled=page.current_page<=1;$('#surveyNextPage').disabled=page.current_page>=page.last_page;
     }
-    function setCase(slug) {caseDetail=slug;$$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.case===slug));load();}
+    function setCase(slug) {caseDetail=slug;eventsPage=1;satisfactionPage=1;$$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.case===slug));load();}
     function setCards(cards) {Object.entries(cards).forEach(([key,value])=>{const el=$(`[data-card="${key}"]`);if(el)el.textContent=key==='checklist_rate'?value+'%':key==='avg_seconds'?value+'s':fmt(value);});}
     async function load() {
         if (loading) return;
@@ -111,11 +115,13 @@
         catch(e){error.textContent=e.message;error.style.display='block';}
         finally {loading=false;}
     }
-    $('#apply').addEventListener('click',()=>{eventsPage=1;load();});
+    $('#apply').addEventListener('click',()=>{eventsPage=1;satisfactionPage=1;load();});
     $('#period').addEventListener('change',()=>{$$('.custom-date').forEach(x=>x.hidden=$('#period').value!=='custom');});
     $('#granularity').addEventListener('change',()=>currentPayload&&drawTrend(currentPayload));
     $('#prevPage').addEventListener('click',()=>{eventsPage=Math.max(1,eventsPage-1);load();});
     $('#nextPage').addEventListener('click',()=>{eventsPage++;load();});
+    $('#surveyPrevPage').addEventListener('click',()=>{satisfactionPage=Math.max(1,satisfactionPage-1);load();});
+    $('#surveyNextPage').addEventListener('click',()=>{satisfactionPage++;load();});
     $$('.tab').forEach(tab=>tab.addEventListener('click',()=>setCase(tab.dataset.case)));
     load();
     window.setInterval(()=>{if(!document.hidden)load();},20000);

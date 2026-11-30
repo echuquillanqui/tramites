@@ -216,7 +216,7 @@ class AnalyticsController extends Controller
             'average' => round((clone $satisfactionQuery)->avg('rating') ?? 0, 1),
             'demo_count' => (clone $satisfactionQuery)->where('is_demo', true)->count(),
             'ratings' => collect(range(1, 5))->map(fn ($rating) => ['rating' => $rating, 'count' => (int) ($ratingCounts[$rating] ?? 0)])->values(),
-            'recent' => (clone $satisfactionQuery)->latest('responded_at')->get()->map(fn ($answer) => [
+            'recent' => (clone $satisfactionQuery)->latest('responded_at')->paginate(10, ['*'], 'satisfaction_page')->through(fn ($answer) => [
                 'date' => $answer->responded_at->format('Y-m-d H:i:s'),
                 'case' => $answer->prototypeCase?->title,
                 'rating' => $answer->rating,
@@ -259,7 +259,7 @@ class AnalyticsController extends Controller
             ->whereIn('event_type', ['case_view', 'case_select'])
             ->select(DB::raw('DATE(created_at) as day'), 'event_type', DB::raw('COUNT(*) as total'))
             ->groupBy('day', 'event_type')->orderBy('day')->get();
-        $recent = (clone $events)->latest('analytics_events.created_at')->paginate(15)->through(fn ($event) => [
+        $recent = (clone $events)->latest('analytics_events.created_at')->paginate(10)->through(fn ($event) => [
             'date' => $event->created_at->format('Y-m-d H:i:s'), 'event' => $event->event_type,
             'case' => $event->prototypeCase?->title, 'page' => $event->page,
             'device' => $event->visitorSession?->device, 'browser' => $event->visitorSession?->browser,
@@ -364,7 +364,7 @@ class AnalyticsController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['Fecha y hora', 'Origen', 'Evento', 'Caso', 'Calificación', 'Página', 'Dispositivo', 'Navegador', 'Duración (segundos)'], ';');
             foreach ($events as $event) {
-                fputcsv($out, [$event->created_at->format('Y-m-d H:i:s'), $event->visitorSession?->is_demo ? 'Real' : 'Real', $event->event_type, $event->prototypeCase?->title, data_get($event->metadata, 'rating'), $event->page, $event->visitorSession?->device, $event->visitorSession?->browser, $event->duration_seconds], ';');
+                fputcsv($out, [$event->created_at->format('Y-m-d H:i:s'), $event->visitorSession?->is_demo ? 'Demo (simulado)' : 'Real', $event->event_type, $event->prototypeCase?->title, data_get($event->metadata, 'rating'), $event->page, $event->visitorSession?->device, $event->visitorSession?->browser, $event->duration_seconds], ';');
             }
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
