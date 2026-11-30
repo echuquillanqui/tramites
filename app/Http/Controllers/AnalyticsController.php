@@ -223,7 +223,7 @@ class AnalyticsController extends Controller
                 'first_name' => $answer->first_name,
                 'age' => $answer->age,
                 'simulated' => $answer->is_demo,
-            ])->values(),
+            ]),
         ];
         $trendTypes = $caseFilter ? ['case_view', 'case_select'] : ['page_view', 'session_start'];
         $daily = (clone $events)->whereIn('event_type', $trendTypes)
