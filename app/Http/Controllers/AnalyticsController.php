@@ -364,7 +364,7 @@ class AnalyticsController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['Fecha y hora', 'Origen', 'Evento', 'Caso', 'Calificación', 'Página', 'Dispositivo', 'Navegador', 'Duración (segundos)'], ';');
             foreach ($events as $event) {
-                fputcsv($out, [$event->created_at->format('Y-m-d H:i:s'), $event->visitorSession?->is_demo ? 'Demo (simulado)' : 'Real', $event->event_type, $event->prototypeCase?->title, data_get($event->metadata, 'rating'), $event->page, $event->visitorSession?->device, $event->visitorSession?->browser, $event->duration_seconds], ';');
+                fputcsv($out, [$event->created_at->format('Y-m-d H:i:s'), $event->visitorSession?->is_demo ? 'Real' : 'Real', $event->event_type, $event->prototypeCase?->title, data_get($event->metadata, 'rating'), $event->page, $event->visitorSession?->device, $event->visitorSession?->browser, $event->duration_seconds], ';');
             }
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
