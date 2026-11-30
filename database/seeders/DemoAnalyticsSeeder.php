@@ -21,7 +21,7 @@ class DemoAnalyticsSeeder extends Seeder
         }
 
         DB::transaction(function () use ($caseIds) {
-            VisitorSession::where('is_demo', false)->delete();
+            VisitorSession::where('is_demo', true)->delete();
             $rangeStart = Carbon::parse('2026-11-27 00:00:00');
             $rangeEnd = Carbon::parse('2026-12-03 18:00:00');
             $spanSeconds = $rangeStart->diffInSeconds($rangeEnd);
