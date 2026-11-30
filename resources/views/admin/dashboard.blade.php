@@ -708,17 +708,13 @@
             </header>
             <div class="content" id="resumen">
                 <div class="title-row">
-                    <div>
-                        <h1>Resumen de uso del prototipo</h1>
-                        <p>Datos reales y sesiones de demostración identificadas · Huancayo</p>
-                    </div>
                     <div style="display:flex;gap:7px;flex-wrap:wrap"><a class="button ghost" id="exportLink"
                             href="{{ route('admin.export') }}">↓ Interacciones CSV</a><a class="button ghost"
                             id="summaryExportLink" href="{{ route('admin.export.report', 'summary') }}">↓ Resumen
                             CSV</a><a class="button ghost" id="casesExportLink"
                             href="{{ route('admin.export.report', 'cases') }}">↓ Casos CSV</a></div>
                 </div>
-                <div class="note" id="demoNotice" hidden></div>
+
                 <div class="error" id="errorBox"></div>
                 <div class="filters"><label class="filter">Periodo<select id="period">
                             <option value="since_nov_13" selected>27 nov. – 3 dic.</option>
