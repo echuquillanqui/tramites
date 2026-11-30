@@ -783,6 +783,7 @@
                         <div>
                             <h2>Encuesta de satisfacción</h2>
                             <p class="sub">Respuestas por estrella y cantidad · escala de 1 a 5</p>
+                            <button class="button ghost" id="exportSatisfactionChart" type="button" disabled>Descargar gráfica PNG</button>
                         </div>
                         <div class="survey-score"><strong id="surveyAverage">—</strong>
                             <div id="surveyCount">respuestas</div>
@@ -790,6 +791,16 @@
                         </div>
                     </div>
                     <div class="chart-box short" id="satisfactionBox"><canvas id="satisfactionChart"></canvas>
+                        <div class="empty">Aún no hay respuestas de satisfacción para estos filtros.</div>
+                    </div>
+                    <div class="survey-head" style="margin-top:22px">
+                        <div>
+                            <h2>Registro familiar y apoyo a adultos mayores</h2>
+                            <p class="sub">Clasificación según edad: menor de 60 y adulto mayor de 60 años o más.</p>
+                        </div>
+                        <button class="button ghost" id="exportFamilySupportChart" type="button" disabled>Descargar gráfica PNG</button>
+                    </div>
+                    <div class="chart-box short" id="familySupportBox"><canvas id="familySupportChart"></canvas>
                         <div class="empty">Aún no hay respuestas de satisfacción para estos filtros.</div>
                     </div>
                     <h2 style="margin-top:18px">Personas que respondieron</h2>

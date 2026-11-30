@@ -216,6 +216,10 @@ class AnalyticsController extends Controller
             'average' => round((clone $satisfactionQuery)->avg('rating') ?? 0, 1),
             'demo_count' => (clone $satisfactionQuery)->where('is_demo', true)->count(),
             'ratings' => collect(range(1, 5))->map(fn ($rating) => ['rating' => $rating, 'count' => (int) ($ratingCounts[$rating] ?? 0)])->values(),
+            'family_support' => [
+                'family_registration_under_60' => (clone $satisfactionQuery)->where('age', '<', 60)->count(),
+                'older_adult_helped_60_plus' => (clone $satisfactionQuery)->where('age', '>=', 60)->count(),
+            ],
             'recent' => (clone $satisfactionQuery)->latest('responded_at')->paginate(10, ['*'], 'satisfaction_page')->through(fn ($answer) => [
                 'date' => $answer->responded_at->format('Y-m-d H:i:s'),
                 'case' => $answer->prototypeCase?->title,

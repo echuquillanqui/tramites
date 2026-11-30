@@ -567,6 +567,15 @@
         $("#nextPage").disabled =
             data.recent.current_page >= data.recent.last_page;
     }
+    function downloadChart(chartId, filename) {
+        const chartInstance = charts[chartId];
+        if (!chartInstance) return;
+
+        const link = document.createElement("a");
+        link.href = chartInstance.toBase64Image("image/png", 1);
+        link.download = filename;
+        link.click();
+    }
     function drawSatisfaction(data) {
         $("#surveyAverage").textContent = data.count
             ? Number(data.average).toFixed(1)
@@ -660,6 +669,88 @@
             },
             data.count === 0,
         );
+        const ratingsExport = $("#exportSatisfactionChart");
+        if (ratingsExport) ratingsExport.disabled = data.count === 0;
+
+        const familySupport = data.family_support || {};
+        const familyRegistration = Number(
+            familySupport.family_registration_under_60 || 0,
+        );
+        const olderAdultsHelped = Number(
+            familySupport.older_adult_helped_60_plus || 0,
+        );
+        const familySupportTotal = familyRegistration + olderAdultsHelped;
+        chart(
+            "familySupportChart",
+            "familySupportBox",
+            {
+                type: "bar",
+                data: {
+                    labels: [
+                        "Registro familiar (menor de 60)",
+                        "Adulto mayor ayudado por familiar (60+)",
+                    ],
+                    datasets: [
+                        {
+                            label: "Registros",
+                            data: [familyRegistration, olderAdultsHelped],
+                            backgroundColor: ["#9bc65d", "#26875d"],
+                            borderRadius: 6,
+                            maxBarThickness: 46,
+                        },
+                    ],
+                },
+                options: {
+                    indexAxis: "y",
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: { right: 28 } },
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { precision: 0, font: { size: 10 } },
+                            grid: { color: "#edf0ed" },
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { font: { size: 10 } },
+                        },
+                    },
+                },
+                plugins: [
+                    {
+                        id: "familySupportCountLabels",
+                        afterDatasetsDraw(instance) {
+                            const ctx = instance.ctx;
+                            const bars = instance.getDatasetMeta(0).data;
+                            ctx.save();
+                            ctx.font = "bold 12px DM Sans";
+                            ctx.textBaseline = "middle";
+                            bars.forEach((bar, index) => {
+                                const value = [
+                                    familyRegistration,
+                                    olderAdultsHelped,
+                                ][index];
+                                const inside = Math.abs(bar.x - bar.base) > 34;
+                                ctx.fillStyle = inside ? "#fff" : "#20352f";
+                                ctx.textAlign = inside ? "right" : "left";
+                                ctx.fillText(
+                                    String(value),
+                                    inside ? bar.x - 8 : bar.x + 8,
+                                    bar.y,
+                                );
+                            });
+                            ctx.restore();
+                        },
+                    },
+                ],
+            },
+            familySupportTotal === 0,
+        );
+        const familyExport = $("#exportFamilySupportChart");
+        if (familyExport) familyExport.disabled = familySupportTotal === 0;
+
         const page = data.recent || {};
         const pageRows = Array.isArray(page.data) ? page.data : [];
         $("#surveyRows").innerHTML = pageRows.length
@@ -801,6 +892,12 @@
         satisfactionPage++;
         load();
     });
+    $("#exportSatisfactionChart").addEventListener("click", () =>
+        downloadChart("satisfactionChart", "encuesta-de-satisfaccion.png"),
+    );
+    $("#exportFamilySupportChart").addEventListener("click", () =>
+        downloadChart("familySupportChart", "registros-y-apoyo-familiar.png"),
+    );
     $$(".tab").forEach((tab) =>
         tab.addEventListener("click", () => setCase(tab.dataset.case)),
     );
